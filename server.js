@@ -1,36 +1,67 @@
-const crypto = require("node:crypto");
-const jsonServer = require("json-server");
+require("dotenv").config();
 
-const server = jsonServer.create();
-const router = jsonServer.router("db.json");
-const port = Number(process.env.PORT) || 3000;
-const administratorRegistrationCode = process.env.ADMIN_REGISTRATION_CODE || "administrador123";
+const path = require("node:path");
+const {Pool} = require("pg");
+const {createApp} = require("./server/app");
+const {poolOptions} = require("./server/database/poolOptions");
+const {PostgresRepository} = require("./server/database/postgresRepository");
 
-server.use(jsonServer.defaults(process.argv.includes("--static") ? {static: "dist"} : {}));
-server.use(jsonServer.bodyParser);
-
-server.post("/admin/register", (request, response) => {
-	const {account, registrationCode} = request.body || {};
-	const suppliedCode = Buffer.from(typeof registrationCode === "string" ? registrationCode : "");
-	const expectedCode = Buffer.from(administratorRegistrationCode);
-	const validCode = suppliedCode.length === expectedCode.length && crypto.timingSafeEqual(suppliedCode, expectedCode);
-	if (!validCode) {
-		return response.status(403).json({error: "Código de administrador inválido."});
+async function start() {
+	const isProduction = process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+	const databaseUrl = process.env.DATABASE_URL;
+	if (isProduction && !databaseUrl) {
+		throw new Error("DATABASE_URL é obrigatória em produção; a API local não será iniciada.");
 	}
-	if (!account || typeof account.id !== "string" || typeof account.name !== "string" ||
-		typeof account.email !== "string" || typeof account.cpf !== "string" ||
-		typeof account.passwordDigest !== "string") {
-		return response.status(400).json({error: "Dados de administrador incompletos."});
-	}
-	const administrators = router.db.get("administrators");
-	if (administrators.value().some(item => item.email.toLowerCase() === account.email.toLowerCase() || item.cpf === account.cpf)) {
-		return response.status(409).json({error: "Já existe um administrador com este e-mail ou CPF."});
-	}
-	administrators.push(account).write();
-	return response.status(201).json({...account, passwordDigest: undefined});
-});
 
-server.use(router);
-server.listen(port, () => {
-	console.log(`FluxoPark API disponível em http://localhost:${port}`);
-});
+	let pool = null;
+	let repository = null;
+	if (databaseUrl) {
+		pool = new Pool(poolOptions(databaseUrl));
+		try {
+			await pool.query("SELECT 1 FROM public.fluxopark_records LIMIT 0");
+		} catch (error) {
+			await pool.end();
+			throw new Error(`O banco não está pronto. Execute npm run db:setup antes de iniciar a API. ${error.message}`);
+		}
+		repository = new PostgresRepository(pool);
+	}
+
+	const app = createApp({
+		repository,
+		demoApiEnabled: !isProduction || process.env.DEMO_API_ENABLED === "true",
+		administratorRegistrationCode: process.env.ADMIN_REGISTRATION_CODE ||
+			(isProduction ? "" : "administrador123"),
+		staticDirectory: process.argv.includes("--static") ? path.resolve(__dirname, "dist") : undefined
+	});
+	const port = Number(process.env.PORT) || 3000;
+	let httpServer;
+	try {
+		httpServer = await new Promise((resolve, reject) => {
+			const listener = app.listen(port, () => resolve(listener));
+			listener.once("error", reject);
+		});
+	} catch (error) {
+		await pool?.end();
+		throw error;
+	}
+	console.log(`FluxoPark API disponível na porta ${port}${repository ? " (PostgreSQL)" : " (JSON local)"}.`);
+
+	const shutdown = () => {
+		httpServer.close(error => {
+			if (error) console.error("Falha ao encerrar o servidor:", error.message);
+			pool?.end().catch(poolError => console.error("Falha ao encerrar o pool:", poolError.message));
+		});
+	};
+	process.once("SIGINT", shutdown);
+	process.once("SIGTERM", shutdown);
+	return {app, httpServer, pool};
+}
+
+if (require.main === module) {
+	start().catch(error => {
+		console.error("Não foi possível iniciar a API:", error.message);
+		process.exitCode = 1;
+	});
+}
+
+module.exports = {start};

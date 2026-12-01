@@ -16,7 +16,8 @@ export default defineConfig({
 			"/reports": "http://localhost:3000",
 			"/partnerRequests": "http://localhost:3000",
 			"/administrators": "http://localhost:3000",
-			"/admin": "http://localhost:3000"
+			"/admin": "http://localhost:3000",
+			"/auth": "http://localhost:3000"
 		}
 	},
 	build: {

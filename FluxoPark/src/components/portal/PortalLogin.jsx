@@ -28,7 +28,7 @@ export function PortalLogin({accountType}) {
 			window.location.assign(target);
 		} catch (loginError) {
 			console.error("Falha no login demonstrativo.", loginError);
-			setError(`${loginError.message} Confira se a API local está em execução.`);
+			setError(`${loginError.message} Confira se a API está disponível.`);
 			setSubmitting(false);
 		}
 	}

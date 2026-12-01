@@ -102,8 +102,8 @@ import "../../paginaReserva.css";
 				? `Este estabelecimento está temporariamente indisponível${parking.banUntil ? ` até ${new Intl.DateTimeFormat("pt-BR").format(new Date(parking.banUntil))}` : " por tempo indeterminado"}.`
 				: !isLoading && !apiError && !parking
 				? placeId
-					? "Este estacionamento ainda não está cadastrado na API local. Cadastre o ID do Google Maps no db.json para habilitar reservas."
-					: "Nenhum estacionamento foi encontrado na API local."
+					? "Este estacionamento ainda não está cadastrado. Cadastre o ID do Google Maps na base configurada para habilitar reservas."
+					: "Nenhum estacionamento foi encontrado na base configurada."
 				: apiError;
 			const parkingName = parking?.name || params.get("name") || "Estacionamento";
 			const parkingAddress = parking?.address || params.get("address") || "Local não cadastrado";
@@ -240,8 +240,8 @@ import "../../paginaReserva.css";
 					try {
 						await queryClient.invalidateQueries({queryKey:["reservations"]});
 					} catch (error) {
-						console.error("Não foi possível atualizar as reservas locais.", error);
-						setFormError("Não foi possível confirmar a disponibilidade. Verifique a conexão com a API local.");
+						console.error("Não foi possível atualizar as reservas.", error);
+						setFormError("Não foi possível confirmar a disponibilidade. Verifique a conexão com a API.");
 					}
 					setIsReviewing(false);
 					return;
@@ -268,7 +268,7 @@ import "../../paginaReserva.css";
 					setIsPaying(true);
 				} catch (error) {
 					console.error("Não foi possível confirmar a disponibilidade antes do pagamento.", error);
-					setFormError(error.message || "Não foi possível verificar a disponibilidade. Confira se a API local está em execução.");
+					setFormError(error.message || "Não foi possível verificar a disponibilidade. Confira se a API está em execução.");
 					setIsReviewing(false);
 				}
 			}
@@ -344,8 +344,8 @@ import "../../paginaReserva.css";
 					};
 					await reservationMutation.mutateAsync(reservation);
 				} catch (error) {
-					console.error("Não foi possível registrar a reserva simulada na API local.", error);
-					setFormError(error.message || "Não foi possível salvar a reserva. Confira se a API local está em execução.");
+					console.error("Não foi possível registrar a reserva simulada na API.", error);
+					setFormError(error.message || "Não foi possível salvar a reserva. Confira se a API está em execução.");
 				} finally {
 					setIsCompletingPayment(false);
 				}

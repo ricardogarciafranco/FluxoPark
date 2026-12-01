@@ -36,7 +36,7 @@ function UserRegistrationPage() {
 			formElement.reset();
 		} catch (saveError) {
 			console.error("Não foi possível salvar o cadastro demonstrativo.", saveError);
-			setError(`${saveError.message} Confira se a API local está em execução.`);
+			setError(`${saveError.message} Confira se a API está disponível.`);
 		} finally {
 			setSaving(false);
 		}
@@ -91,7 +91,7 @@ function UserRegistrationPage() {
 					<label className="grid gap-1.5 text-sm font-semibold" htmlFor="register-password-confirm">Confirmar senha
 						<input id="register-password-confirm" name="passwordConfirm" type="password" autoComplete="new-password" minLength={8} required placeholder="Digite a senha novamente" className="min-h-11 rounded-lg border border-[#d9dee8] px-3 text-sm font-normal outline-none focus:border-[#6250b5] focus:ring-2 focus:ring-[#6250b5]/15" />
 					</label>
-					<p role="note" className="rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-3 py-2.5 text-xs leading-5 text-[#785713]">Cadastro demonstrativo salvo na API local. Não use dados pessoais ou senhas reais: esta versão não oferece autenticação segura.</p>
+					<p role="note" className="rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-3 py-2.5 text-xs leading-5 text-[#785713]">Cadastro demonstrativo salvo na base configurada. Não use dados pessoais ou senhas reais: esta versão não oferece autenticação segura.</p>
 					{error && <p role="alert" className="rounded-lg border border-[#f0caca] bg-[#fff5f5] px-3 py-2.5 text-sm leading-5 text-[#9b2929]">{error}</p>}
 					{notice && <p role="status" className="rounded-lg border border-[#cce8d7] bg-[#f0faf4] px-3 py-2.5 text-sm leading-5 text-[#24633d]">{notice}</p>}
 					<button type="submit" disabled={saving} className="mt-1 min-h-12 rounded-lg bg-[#6250b5] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#51419c] disabled:cursor-wait disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#6250b5] focus:ring-offset-2">{saving ? "Salvando..." : "Criar conta"}</button>

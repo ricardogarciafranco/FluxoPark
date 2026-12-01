@@ -22,7 +22,7 @@ async function request(path, options) {
 		} catch {
 			message = details;
 		}
-		throw new Error(message || `Falha na API local (${response.status}).`);
+		throw new Error(message || `Falha na API (${response.status}).`);
 	}
 	return response.status === 204 ? null : response.json();
 }
@@ -66,10 +66,12 @@ export async function registerDemoAdministrator(details, password, registrationC
 }
 
 export async function authenticateDemoAccount(collection, email, password) {
-	const accounts = await request(collection);
 	const digest = await passwordDigest(password);
-	const account = accounts.find(item => item.email.toLowerCase() === email.trim().toLowerCase() && item.passwordDigest === digest);
-	if (!account) throw new Error("E-mail ou senha incorretos.");
+	const account = await request("auth/login", {
+		method: "POST",
+		headers: {"Content-Type": "application/json"},
+		body: JSON.stringify({collection, email: email.trim().toLowerCase(), passwordDigest: digest})
+	});
 	const accountType = collection === "users" ? "driver" : collection === "administrators" ? "admin" : "parking";
 	window.localStorage.setItem(demoSessionKey, JSON.stringify({id: account.id, type: accountType}));
 	return account;

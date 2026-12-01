@@ -13,8 +13,9 @@ O FluxoPark é uma aplicação de reserva de vagas de estacionamento, com fluxos
 A solução combina:
 
 - Frontend em React + Vite
-- API REST local com `json-server`
-- Arquivos de dados em `db.json`
+- API REST Node.js + Express
+- `json-server` e `db.json` para desenvolvimento local sem banco configurado
+- PostgreSQL do Supabase em produção quando `DATABASE_URL` está configurada
 - Mocks de teste em `mocks/`
 
 ## 2. Estrutura relevante do projeto
@@ -24,6 +25,8 @@ A solução combina:
 - `server.js` — servidor local com lógica de validação e rotas personalizadas
 - `mocks/` — perfis e dados de demonstração para testes
 - `DADOS_MOCKS.md` — credenciais e dados de exemplo
+- `server/database/migrations/` — esquema PostgreSQL
+- `scripts/` — migração e carga inicial dos dados demonstrativos
 
 ## 3. Scripts disponíveis
 
@@ -34,15 +37,19 @@ npm install
 npm run api
 npm run dev
 npm run build
+npm run db:setup
+npm test
 npm start
 ```
 
 ### Função de cada script
 
 - `npm install` — instala as dependências
-- `npm run api` — inicia o servidor JSON local
+- `npm run api` — inicia a API; sem `DATABASE_URL`, usa `db.json` local
 - `npm run dev` — inicia o ambiente de desenvolvimento do frontend
 - `npm run build` — gera build de produção
+- `npm run db:setup` — aplica a migração e importa `db.json` + `mocks/` para o Supabase
+- `npm test` — executa a suíte Vitest
 - `npm start` — monta a aplicação e serve a versão de produção local
 
 ## 4. Processo de inicialização
@@ -55,11 +62,15 @@ npm start
 npm install
 ```
 
-2. Inicie a API:
+2. Para usar Supabase, configure o ambiente conforme
+[docs/SUPABASE.md](./docs/SUPABASE.md) e execute `npm run db:setup`. Depois,
+inicie a API:
 
 ```bash
 npm run api
 ```
+
+Sem `DATABASE_URL`, a API local usa `db.json`.
 
 3. Em outro terminal, inicie o frontend:
 
@@ -97,7 +108,7 @@ O motorista pode:
 - A reserva exige que exista um veículo cadastrado.
 - O cálculo do valor considera as tags da vaga e o intervalo de permanência.
 - A duração máxima da reserva é de 24 horas.
-- Alterações e cancelamentos são registradas apenas em `db.json` para fins de demonstração.
+- Em desenvolvimento local, alterações e cancelamentos são registrados em `db.json`; com `DATABASE_URL`, são registrados no PostgreSQL.
 - Reservas confirmadas podem ser alteradas com antecedência mínima de 24 horas.
 
 ## 6. Operação do módulo de parceiro
@@ -147,11 +158,11 @@ Os principais arquivos são:
 
 ### Como aplicar os mocks
 
-1. Abra `db.json`
-2. Adicione os objetos dos mocks nos arrays correspondentes
-3. Reinicie a API local
+Para a API local, adicione objetos aos arrays de `db.json` e reinicie o servidor.
+Para importar `db.json` e todos os arquivos de `mocks/` no Supabase, siga
+[docs/SUPABASE.md](./docs/SUPABASE.md) e execute `npm run db:setup`.
 
-> Evite duplicar `id` e e-mail. Isso pode gerar conflitos de login e registros repetidos.
+Registros existentes com o mesmo identificador não são sobrescritos pela carga.
 
 ## 9. Limpeza e reset dos dados
 
@@ -190,14 +201,19 @@ Durante a operação, observe:
 
 ## 12. Situação de uso em produção
 
-A solução local é uma simulação funcional. Em produção, o sistema deve receber melhorias de segurança, incluindo:
+A solução continua sendo uma demonstração. Embora o banco negue acesso direto
+aos papéis públicos do Supabase, as rotas HTTP da API ainda não aplicam
+autorização por perfil. Em Render, habilite `DEMO_API_ENABLED=true` somente para
+uma demonstração com dados sintéticos. Não use contas ou dados reais.
+
+Antes de qualquer uso real, o sistema precisa de:
 
 - autenticação forte
 - controle de acesso por perfil
-- armazenamento seguro de senhas
+- integração com Supabase Auth ou mecanismo equivalente
+- armazenamento moderno de senhas
 - processamento seguro de pagamentos
 - auditoria e logs completos
-- integração com backend real e banco de dados persistente
 
 ## 13. Acesso rápido
 

@@ -68,6 +68,7 @@ O projeto usa duas partes em paralelo:
 
 - API local com `json-server`
 - Aplicação frontend em React + Vite
+- PostgreSQL do Supabase quando as variáveis de banco estão configuradas
 
 ### 5.1 Iniciar a API local
 
@@ -77,7 +78,9 @@ No terminal, na raiz do projeto:
 npm run api
 ```
 
-Isso inicia o servidor em `http://localhost:3000` com os dados de `db.json`.
+Sem `DATABASE_URL`, inicia a API local usando `db.json`. Para usar Supabase,
+configure o ambiente conforme [docs/SUPABASE.md](./docs/SUPABASE.md) e execute
+`npm run db:setup` antes de iniciar o servidor.
 
 ### 5.2 Iniciar o frontend
 
@@ -113,9 +116,12 @@ Acesso sugerido:
 
 ## 7. Dados de demonstração
 
-O projeto inclui dados mockados em `mocks/` e em `db.json` para testes locais.
+O projeto inclui dados mockados em `mocks/` e em `db.json` para testes locais. O
+guia [docs/SUPABASE.md](./docs/SUPABASE.md) explica como configurar o banco e
+importar os dados de demonstração.
 
-Para usar um mock de exemplo, copie os objetos de cada coleção para o arquivo `db.json` e reinicie a API.
+Para testes locais sem banco, copie objetos para `db.json`. Para Supabase, a
+carga de `db.json` e `mocks/` é executada por `npm run db:setup`.
 
 A documentação detalhada dos perfis e credenciais está em:
 
@@ -137,9 +143,10 @@ As credenciais de ambiente local estão descritas em `DADOS_MOCKS.md`. Exemplo:
 
 ## 9. Dicas de manutenção
 
-- O `json-server` salva alterações em `db.json`.
+- Sem `DATABASE_URL`, o `json-server` local salva alterações em `db.json`.
 - Para limpar reservas de teste, pare a API e substitua o conteúdo de `reservations` por `[]`.
 - Não use dados reais de cartão, CPF, e-mail ou senha em ambiente local.
+- Nunca coloque `DATABASE_URL` ou `DIRECT_URL` no frontend, em commits ou mensagens.
 - O projeto é uma demonstração de fluxo funcional e não possui autenticação e autorização de produção.
 
 ## 10. Solução de problemas comuns

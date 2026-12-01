@@ -21,7 +21,9 @@ parceiros. Os pagamentos disponíveis nesta versão são demonstrativos.
 - **Interface:** HTML, CSS, JavaScript e React 18
 - **Desenvolvimento e build:** Vite
 - **Estilização:** Tailwind CSS e arquivos CSS próprios
-- **Dados e API local:** Node.js e json-server
+- **API:** Node.js e Express
+- **Persistência local:** json-server e `db.json`
+- **Persistência na nuvem:** PostgreSQL do Supabase
 - **Consultas e formulários:** TanStack Query, React Hook Form e Zod
 - **Mapas e busca geográfica:** Google Maps Platform
 
@@ -30,5 +32,6 @@ parceiros. Os pagamentos disponíveis nesta versão são demonstrativos.
 - [Manual de instalação](./MANUAL_INSTALACAO.md)
 - [Manual de operação](./MANUAL_OPERACAO.md)
 - [Manual do usuário](./MANUAL_USUARIO.md)
+- [Configuração do banco Supabase](./docs/SUPABASE.md)
 - [Prototipação](./FluxoPark_Prototipacao.md)
 - [Refinamento da prototipação](./FluxoPark_Refinamento_da_Prototipagem.md)

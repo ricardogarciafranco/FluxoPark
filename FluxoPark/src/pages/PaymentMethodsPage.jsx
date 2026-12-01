@@ -27,7 +27,7 @@ function PaymentMethodsPage() {
 			window.location.replace("loginUsuario.html");
 			return;
 		}
-		loadMethods().catch(loadError => setError(`${loadError.message} Confira se a API local está em execução.`)).finally(() => setLoading(false));
+		loadMethods().catch(loadError => setError(`${loadError.message} Confira se a API está disponível.`)).finally(() => setLoading(false));
 	}, []);
 
 	async function saveCard(event) {

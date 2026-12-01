@@ -14,7 +14,7 @@ function MyReportsPage() {
 		}
 		demoRequest("reports")
 			.then(items => setReports(items.filter(item => item.driverId === session.id).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))))
-			.catch(loadError => setError(`${loadError.message} Confira se a API local está em execução.`));
+			.catch(loadError => setError(`${loadError.message} Confira se a API está disponível.`));
 	}, []);
 	return <div className="min-h-screen bg-[#f4f6fa] text-[#172749]">
 		<header className="bg-[#1d2b52] text-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6"><a href="paginaInicialMotorista.html" className="font-display text-xl font-bold text-white no-underline">FluxoPark</a><nav className="flex gap-4 text-sm"><a href="contaUsuario.html" className="text-white/85 hover:text-white">Minha conta</a><button onClick={() => {endDemoSession(); window.location.assign("loginUsuario.html");}} className="font-semibold">Sair</button></nav></div></header>

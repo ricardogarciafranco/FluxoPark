@@ -431,7 +431,7 @@ function ParkingAdminPage() {
 				</section>
 				<section aria-labelledby="parking-list-title">
 					<div className="flex items-end justify-between gap-3 border-b border-[#dfe3eb] pb-3">
-						<div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6250b5]">API local</p><h2 id="parking-list-title" className="mt-1 font-display text-xl font-semibold">Cadastrados</h2></div>
+						<div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6250b5]">Estabelecimentos</p><h2 id="parking-list-title" className="mt-1 font-display text-xl font-semibold">Cadastrados</h2></div>
 						<span className="text-sm text-[#68738a]">{parkings.length} locais</span>
 					</div>
 					{loading ? <p role="status" className="py-6 text-sm text-[#68738a]">Carregando dados...</p> : <div className="mt-3 grid gap-2.5">
@@ -446,7 +446,7 @@ function ParkingAdminPage() {
 					</div>}
 				</section>
 			</div>
-			<p className="mt-6 rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-4 py-3 text-xs leading-5 text-[#785713]">Protótipo local: alterações são gravadas no json-server. Os controles de login e acesso não substituem autenticação real; use apenas dados fictícios.</p>
+			<p className="mt-6 rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-4 py-3 text-xs leading-5 text-[#785713]">Protótipo demonstrativo: alterações são gravadas na base configurada. Os controles de login e acesso não substituem autenticação real; use apenas dados fictícios.</p>
 		</main>
 	</div>;
 }

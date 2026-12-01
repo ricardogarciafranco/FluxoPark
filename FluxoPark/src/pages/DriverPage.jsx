@@ -32,7 +32,7 @@ import "../../paginaInicialMotorista-react.css";
 			const destinationRef = React.useRef(null);
 			const requestIdRef = React.useRef(0);
 			const shownOptions = React.useMemo(() => options
-				.filter(option => option.source !== "local" || selectedFeatures.every(feature => option.features.includes(feature)))
+				.filter(option => option.source !== "demo" || selectedFeatures.every(feature => option.features.includes(feature)))
 				.sort((a, b) => sort === "rating" ? b.rating - a.rating : sort === "price" ? (a.hourlyRate ?? a.priceLevel ?? 99) - (b.hourlyRate ?? b.priceLevel ?? 99) : a.distanceMeters - b.distanceMeters), [options, selectedFeatures, sort]);
 
 			React.useEffect(() => {
@@ -160,8 +160,8 @@ import "../../paginaInicialMotorista-react.css";
 			}
 			const optionsRef = React.useRef([]);
 
-			async function loadLocalParkings() {
-				setStatus("Carregando estacionamentos cadastrados no json-server...");
+			async function loadDemoParkings() {
+				setStatus("Carregando estacionamentos cadastrados...");
 				try {
 					const [parkings, spots] = await Promise.all([
 						queryClient.fetchQuery({queryKey:["parkings"], queryFn:() => readCollection("parkings")}),
@@ -181,11 +181,11 @@ import "../../paginaInicialMotorista-react.css";
 						features:[...new Set(spots.filter(spot => spot.parkingId === parking.id).flatMap(getSpotFeatures))],
 						priceLevel:0,
 						partner:true,
-						source:"local"
+						source:"demo"
 					}));
 					optionsRef.current = localOptions;
 					setOptions(localOptions);
-					setDestinationName("Estacionamentos do json-server");
+					setDestinationName("Estacionamentos de demonstração");
 					setSelected(null);
 					destinationRef.current = null;
 					markersRef.current.forEach(marker => marker.setMap(null));
@@ -195,11 +195,11 @@ import "../../paginaInicialMotorista-react.css";
 					if (destinationMarkerRef.current) destinationMarkerRef.current.setMap(null);
 					destinationMarkerRef.current = null;
 					setStatus(localOptions.length
-						? `${localOptions.length} parceiro(s) cadastrado(s) na API local. Distâncias não filtradas pelo destino.`
-						: "A API local não possui estacionamentos parceiros cadastrados.");
+						? `${localOptions.length} parceiro(s) cadastrado(s) na base de demonstração. Distâncias não filtradas pelo destino.`
+						: "A base de demonstração não possui estacionamentos parceiros cadastrados.");
 				} catch(error) {
-					console.error("Não foi possível carregar os estacionamentos do json-server.", error);
-					setStatus(`${error.message || "Falha ao consultar a API local."} Inicie o servidor com npm.cmd start.`);
+					console.error("Não foi possível carregar os estacionamentos de demonstração.", error);
+					setStatus(`${error.message || "Falha ao consultar a API."} Verifique se o servidor está em execução.`);
 				}
 			}
 
@@ -213,7 +213,7 @@ import "../../paginaInicialMotorista-react.css";
 						setStatus(mapsError || "O Google Maps ainda está carregando. Tente novamente em instantes.");
 						return;
 					}
-					await loadLocalParkings();
+					await loadDemoParkings();
 					return;
 				}
 				setStatus("Procurando o destino e estacionamentos próximos...");
@@ -237,7 +237,7 @@ import "../../paginaInicialMotorista-react.css";
 			}
 
 			function showRoute(option) {
-				if (option.source === "local" || !option.location || !mapRef.current || !destinationRef.current) return;
+				if (option.source === "demo" || !option.location || !mapRef.current || !destinationRef.current) return;
 				routeLinesRef.current.forEach(line => line.setMap(null));
 				routeLinesRef.current = [];
 				const route = routesByIdRef.current.get(option.id);
@@ -309,7 +309,7 @@ import "../../paginaInicialMotorista-react.css";
 			}
 
 			function reservationUrl(option) {
-				const params = option.source === "local" && option.parkingId
+				const params = option.source === "demo" && option.parkingId
 					? new URLSearchParams({parkingId:option.parkingId})
 					: new URLSearchParams({placeId:option.id, name:option.name, address:option.address});
 				return `paginaReserva.html?${params.toString()}`;
@@ -335,7 +335,7 @@ import "../../paginaInicialMotorista-react.css";
 							<div className="flex items-start justify-between border-b border-[#e5e7eb] pb-4">
 								<div><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#416cf2]">Busca inteligente</p><h1 id="results-title" className="font-display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">Estacionamentos <span className="text-[#416cf2]">próximos</span></h1></div>
 							</div>
-							<button type="button" onClick={loadLocalParkings} className="mt-3 min-h-10 self-start rounded-lg border border-[#7c3aed] px-3 py-2 text-xs font-semibold text-[#6236bc] transition hover:bg-[#faf8ff] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/30">Testar estacionamentos do json-server</button>
+							<button type="button" onClick={loadDemoParkings} className="mt-3 min-h-10 self-start rounded-lg border border-[#7c3aed] px-3 py-2 text-xs font-semibold text-[#6236bc] transition hover:bg-[#faf8ff] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/30">Testar estacionamentos de demonstração</button>
 							<fieldset className="mt-3 flex flex-wrap items-center gap-2">
 								<legend className="sr-only">Filtrar por características da vaga</legend>
 								<span className="text-xs font-semibold text-[#526079]">Vagas com tags:</span>

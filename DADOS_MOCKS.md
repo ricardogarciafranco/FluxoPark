@@ -9,11 +9,12 @@ do FluxoPark:
   com Place ID e informações públicas disponíveis no Google Maps.
 - `mocks/administrador.json`: conta administrativa.
 
-Os registros usam o formato das coleções JSON da API. Para usar um mock,
-adicione os objetos de cada coleção ao respectivo array em `db.json` e reinicie
-o servidor da API. Evite inserir o mesmo `id` ou e-mail mais de uma vez. Os
-dados são genéricos e exclusivos para desenvolvimento local; não os use em
-produção.
+Os registros usam o formato das coleções JSON da API. Para desenvolvimento
+local, adicione os objetos ao respectivo array em `db.json` e reinicie a API.
+Para importar `db.json` e todos os mocks para o Supabase, siga
+[docs/SUPABASE.md](./docs/SUPABASE.md) e execute `npm run db:setup`. A carga
+preserva registros já existentes com o mesmo identificador. Os dados são
+genéricos e exclusivos para desenvolvimento; não os use em produção.
 
 ## Credenciais de teste
 

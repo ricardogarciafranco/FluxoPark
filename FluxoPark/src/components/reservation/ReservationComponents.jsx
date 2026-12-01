@@ -183,7 +183,7 @@ export function ReservationHeader({onBack}) {
 
 		export function BookingApiStatus({isLoading, apiError}) {
 			return <div className={`mt-5 rounded-lg px-4 py-3 text-xs leading-5 ${apiError ? "border border-red-200 bg-red-50 text-red-800" : "border border-[#f1dfae] bg-[#fff9e9] text-[#785713]"}`} role={apiError ? "alert" : "status"}>
-				{isLoading ? "Carregando estacionamentos, vagas e reservas da API local..." : apiError ? apiError : <><strong>API local conectada:</strong> disponibilidade, tarifas e reservas são lidas e gravadas no json-server. O pagamento continua simulado.</>}
+				{isLoading ? "Carregando estacionamentos, vagas e reservas..." : apiError ? apiError : <><strong>API conectada:</strong> disponibilidade, tarifas e reservas são lidas e gravadas na base configurada. O pagamento continua simulado.</>}
 			</div>;
 		}
 
@@ -258,14 +258,14 @@ export function ReservationHeader({onBack}) {
 		export function ReservationSummary({spotType, spotLabel, duration, hourlyRate, rateTierLabel, paymentMethod, price, placeId, reservationDate, reservationTime, endTime, endDate, vehicle}) {
 			return <aside className="rounded-2xl border border-[#e5e7eb] bg-white p-5 shadow-sm sm:p-6" aria-label="Resumo demonstrativo da reserva">
 				<h2 className="font-display text-xl font-semibold">Resumo</h2>
-				<p className="mt-1 text-xs text-[#758098]">Tarifas cadastradas na API local; pagamento não processado.</p>
+				<p className="mt-1 text-xs text-[#758098]">Tarifas cadastradas na base configurada; pagamento não processado.</p>
 				<div className="mt-5 flex items-center justify-between gap-3 border-b border-[#edf0f5] pb-4 text-sm"><span className="text-[#68738a]">Vaga {spotType.toLowerCase()} {spotLabel || ""}</span><strong>{duration.toFixed(2)} h</strong></div>
 				<div className="mt-3 text-sm"><span className="text-[#68738a]">Entrada / saída</span><p className="font-semibold">{reservationTime || "--:--"} – {endTime || "--:--"}{endDate && endDate !== reservationDate ? ` · saída ${new Intl.DateTimeFormat("pt-BR").format(new Date(`${endDate}T12:00:00`))}` : ""}</p></div>
 				{vehicle && <div className="mt-3 text-sm"><span className="text-[#68738a]">Veículo</span><p className="font-semibold">{vehicle.plate} · {vehicle.model}</p></div>}
 				<div className="mt-4 flex items-center justify-between gap-3 text-sm"><span className="text-[#68738a]">Tarifa aplicada{rateTierLabel ? ` · ${rateTierLabel}` : ""}</span><span className="shrink-0">R$ {hourlyRate.toFixed(2).replace(".", ",")}/h</span></div>
 				<div className="mt-3 flex items-center justify-between text-sm"><span className="text-[#68738a]">Pagamento escolhido</span><span>{paymentMethod}</span></div>
 				<div className="mt-5 flex items-end justify-between border-t border-[#edf0f5] pt-4"><span className="font-semibold">Total estimado</span><strong className="font-display text-2xl text-[#7c3aed]">R$ {price.toFixed(2).replace(".", ",")}</strong></div>
-				<p className="mt-5 rounded-lg bg-[#f8fafc] p-3 text-xs leading-5 text-[#68738a]">Valor e disponibilidade vêm do db.json. A gravação local demonstra a reserva, mas o json-server não é um backend transacional para uso real.</p>
+				<p className="mt-5 rounded-lg bg-[#f8fafc] p-3 text-xs leading-5 text-[#68738a]">Valor e disponibilidade vêm da base configurada. Esta API demonstrativa ainda não garante exclusividade para reservas simultâneas.</p>
 				{placeId && <p className="mt-3 break-all text-[10px] text-[#9aa3b4]">ID do local: {placeId}</p>}
 			</aside>;
 		}
@@ -379,7 +379,7 @@ export function ReservationHeader({onBack}) {
 					<div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#e9f8ef] text-3xl font-bold text-[#13834f]" aria-hidden="true">✓</div>
 					<p className="mt-6 text-center text-xs font-bold uppercase tracking-[0.16em] text-[#7c3aed]">Solicitação registrada nesta demonstração</p>
 					<h1 id="confirmation-title" className="mt-2 text-center font-display text-3xl font-semibold text-[#172749]">Reserva simulada!</h1>
-					<p className="mt-3 text-center text-sm leading-6 text-[#68738a]">Obrigado, {reservation.driverName}. A reserva foi registrada na API local para demonstração. Nenhum pagamento real foi processado.</p>
+					<p className="mt-3 text-center text-sm leading-6 text-[#68738a]">Obrigado, {reservation.driverName}. A reserva foi registrada na base de demonstração. Nenhum pagamento real foi processado.</p>
 					<div className="mt-7 rounded-xl bg-[#f8fafc] p-5">
 						<div className="flex items-center justify-between gap-4 border-b border-[#e5e7eb] pb-4"><span className="text-sm text-[#68738a]">Código de demonstração</span><strong className="font-display text-lg text-[#172749]">{code}</strong></div>
 						<dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
@@ -394,7 +394,7 @@ export function ReservationHeader({onBack}) {
 							<div><dt className="text-[#68738a]">Total estimado</dt><dd className="mt-1 font-semibold">R$ {Number(reservation.totalAmount).toFixed(2).replace(".", ",")}</dd></div>
 						</dl>
 					</div>
-					<p className="mt-4 text-center text-xs leading-5 text-[#758098]">A API local grava esta reserva no arquivo db.json. Como o json-server não implementa transações, esta demonstração não garante exclusividade em acessos simultâneos.</p>
+					<p className="mt-4 text-center text-xs leading-5 text-[#758098]">A API grava esta reserva na base configurada. Esta demonstração não garante exclusividade em acessos simultâneos.</p>
 					<a href="paginaInicialMotorista.html" className="mt-7 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#1d2b52] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#2c4177]">Voltar para a busca</a>
 				</section>
 			</main>;

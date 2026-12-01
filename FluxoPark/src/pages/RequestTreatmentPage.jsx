@@ -69,40 +69,16 @@ function RequestTreatmentPage() {
 		setNotice("");
 		try {
 			if (approved) {
-				const proposal = partnerRequest.parking;
-				const parkingId = `park-${partnerRequest.id}`;
-				const accountId = `partner-${partnerRequest.id}`;
-				const [currentParkings, currentSpots, currentAccounts] = await Promise.all([
-					demoRequest("parkings"), demoRequest("spots"), demoRequest("parkingAccounts")
-				]);
-				if (!currentParkings.some(item => item.id === parkingId)) {
-					await request("parkings", {
-						method:"POST", headers:{"Content-Type":"application/json"},
-						body:JSON.stringify({...proposal, id:parkingId, partner:true, requestId:partnerRequest.id})
-					});
-				}
-				for (const [index, spot] of (partnerRequest.spots || []).entries()) {
-					const spotId = `spot-${partnerRequest.id}-${index + 1}`;
-					if (currentSpots.some(item => item.id === spotId)) continue;
-					await request("spots", {
-						method:"POST", headers:{"Content-Type":"application/json"},
-						body:JSON.stringify({...spot, id:spotId, parkingId})
-					});
-				}
-				if (!currentAccounts.some(item => item.id === accountId)) {
-					await request("parkingAccounts", {
-						method:"POST", headers:{"Content-Type":"application/json"},
-						body:JSON.stringify({
-							id:accountId, email:partnerRequest.email, cnpj:partnerRequest.cnpj,
-							passwordDigest:partnerRequest.passwordDigest, parkingIds:[parkingId], createdAt:new Date().toISOString()
-						})
-					});
-				}
+				await request(`partnerRequests/${encodeURIComponent(partnerRequest.id)}/approve`, {
+					method:"POST", headers:{"Content-Type":"application/json"},
+					body:JSON.stringify({reviewedBy:session.id})
+				});
+			} else {
+				await request(`partnerRequests/${encodeURIComponent(partnerRequest.id)}`, {
+					method:"PATCH", headers:{"Content-Type":"application/json"},
+					body:JSON.stringify({status:"rejected", reviewedAt:new Date().toISOString(), reviewedBy:session.id})
+				});
 			}
-			await request(`partnerRequests/${encodeURIComponent(partnerRequest.id)}`, {
-				method:"PATCH", headers:{"Content-Type":"application/json"},
-				body:JSON.stringify({status:approved ? "approved" : "rejected", reviewedAt:new Date().toISOString(), reviewedBy:session.id})
-			});
 			await reload();
 			setNotice(approved ? "Estabelecimento aprovado e conta de parceiro criada." : "Solicitação de parceria recusada.");
 		} catch (processError) {
@@ -133,7 +109,7 @@ function RequestTreatmentPage() {
 					{item.status === "pending" && <div className="mt-4 flex flex-wrap gap-3"><button onClick={() => processPartnerRequest(item, true)} className="min-h-10 rounded-lg bg-[#6250b5] px-4 text-sm font-semibold text-white">Aprovar e criar conta</button><button onClick={() => processPartnerRequest(item, false)} className="min-h-10 rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700">Recusar</button></div>}
 				</article>)}{requests.length === 0 && <p className="rounded-xl border border-dashed border-[#d9dee8] bg-white px-4 py-10 text-center text-sm text-[#68738a]">Nenhuma solicitação de parceria recebida.</p>}</div>
 			</section>
-			<p className="mt-8 rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-4 py-3 text-xs leading-5 text-[#785713]">Protótipo local: as rotas do json-server não aplicam autorização; em produção, a gestão e os banimentos precisam ser protegidos por um backend com autenticação.</p>
+			<p className="mt-8 rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-4 py-3 text-xs leading-5 text-[#785713]">Protótipo demonstrativo: as rotas da API ainda não aplicam autorização por perfil. Use somente dados fictícios.</p>
 		</main>
 	</div>;
 }

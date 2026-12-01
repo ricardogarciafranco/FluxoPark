@@ -47,7 +47,7 @@ function AdministratorRegistrationPage() {
 		<main className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
 			<section className="rounded-xl border border-[#e1e5ed] bg-white p-6 shadow-sm sm:p-9">
 				<p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6250b5]">Acesso restrito</p><h1 className="mt-2 font-display text-3xl font-semibold">Cadastrar administrador</h1>
-				<p className="mt-2 text-sm leading-6 text-[#68738a]">O código de cadastro é verificado pela API local; para implantação, defina `ADMIN_REGISTRATION_CODE` no ambiente do servidor.</p>
+				<p className="mt-2 text-sm leading-6 text-[#68738a]">O código de cadastro é verificado pela API; defina `ADMIN_REGISTRATION_CODE` como variável secreta no ambiente do servidor.</p>
 				<form onSubmit={submit} className="mt-6 grid gap-4">
 					<label className="grid gap-1.5 text-sm font-semibold" htmlFor="admin-name">Nome<input id="admin-name" name="name" required minLength={2} maxLength={100} autoComplete="name" className="min-h-11 rounded-lg border border-[#d9dee8] px-3 font-normal" /></label>
 					<label className="grid gap-1.5 text-sm font-semibold" htmlFor="admin-email">E-mail<input id="admin-email" name="email" type="email" required autoComplete="email" className="min-h-11 rounded-lg border border-[#d9dee8] px-3 font-normal" /></label>
@@ -56,7 +56,7 @@ function AdministratorRegistrationPage() {
 					<label className="grid gap-1.5 text-sm font-semibold" htmlFor="admin-confirm">Confirmar senha<input id="admin-confirm" name="confirmPassword" type="password" required minLength={8} autoComplete="new-password" className="min-h-11 rounded-lg border border-[#d9dee8] px-3 font-normal" /></label>
 					<label className="grid gap-1.5 text-sm font-semibold" htmlFor="admin-code">Código de administrador<input id="admin-code" name="registrationCode" type="password" required autoComplete="off" className="min-h-11 rounded-lg border border-[#d9dee8] px-3 font-normal" /></label>
 					{error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">{error}</p>}
-					<p role="note" className="rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-3 py-2.5 text-xs leading-5 text-[#785713]">Protótipo local: o json-server não oferece autenticação/autorização completa. Use apenas dados fictícios.</p>
+					<p role="note" className="rounded-lg border border-[#f1dfae] bg-[#fff9e9] px-3 py-2.5 text-xs leading-5 text-[#785713]">Protótipo demonstrativo: a API não oferece autenticação/autorização completa. Use apenas dados fictícios.</p>
 					<button disabled={saving} className="min-h-12 rounded-lg bg-[#6250b5] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Verificando..." : "Criar conta administrativa"}</button>
 				</form>
 			</section>
